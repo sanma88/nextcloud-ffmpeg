@@ -67,6 +67,7 @@ docker exec "$NOM" sh /essais/vignettes.sh || KO=1
 
 echo "--- 3. confinement"
 docker exec -u www-data "$NOM" sh /essais/bornes.sh || KO=1
+echo "      noyau $(docker exec "$NOM" uname -r), fs.protected_regular $(docker exec "$NOM" cat /proc/sys/fs/protected_regular)"
 docker exec "$NOM" bash /essais/inventaire.sh || KO=1
 verdict "aucun processus tué faute de mémoire" 0 \
     "$(docker exec "$NOM" sed -n 's/^oom_kill //p' /sys/fs/cgroup/memory.events)"

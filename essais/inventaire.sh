@@ -48,10 +48,10 @@ cp -p "$E" $T/enveloppe
 gcc -O1 -std=gnu17 -Wall -Wextra -Werror -o $T/sonde /essais/sonde.c
 mv /usr/bin/ffmpeg $T/ffmpeg
 install -m 0755 $T/sonde /usr/bin/ffmpeg
-install -o www-data -m 0600 /dev/null /tmp/liste
 install -o www-data -m 0600 /dev/null /tmp/image
 {
     echo LISTE
+    echo /tmp/liste # posée après, donc pas encore vue par find
     find / \( -path /proc -o -path /sys \) -prune -o \( -type f -o -type s -o -type p -o -type c -o -type b \) -print 2> /dev/null
     # Descripteurs de la sonde elle-même : jugés à part (DESCRIPTEUR).
     for p in /proc/[0-9]* /proc/self; do
@@ -61,7 +61,10 @@ install -o www-data -m 0600 /dev/null /tmp/image
         [ "$p" = /proc/self ] || for n in 0 1 2 3 4 5 6 7 8 9 10 11 12; do echo "$p/fd/$n"; done
     done
     echo /proc/net/tcp; echo /proc/mounts; echo /proc/sysvipc/sem; echo /sys/fs/cgroup/memory.max
-} >> /tmp/liste
+} > $T/liste
+# Écrite ailleurs, puis posée d'un coup : avec fs.protected_regular (Ubuntu, Debian), même root ne peut pas ouvrir en écriture
+# un fichier de /tmp qui appartient à un autre compte.
+install -o www-data -m 0600 $T/liste /tmp/liste
 sonder() { www "$@" -i /tmp/liste /tmp/image 2>&1 | sed "s#$en_cours#/tmp/ENVOI#g" || true; }
 # sans <expression sed> <motif qui doit avoir disparu> : enveloppe privée d'une protection.
 sans() {
